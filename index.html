@@ -79,6 +79,9 @@ input.bad{border-color:var(--err);outline:2px solid var(--err)}
 .who a{color:#8fd3f5;margin-left:8px;cursor:pointer;text-decoration:underline}
 .login{max-width:440px;margin:24px auto;text-align:center}
 .login .btn{display:block;width:100%;text-decoration:none;margin-top:14px}
+.login input{text-align:center;font-size:18px;margin-top:6px}
+.login .err{color:var(--err);font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+.login .link{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:600 14px Manrope,sans-serif;margin-top:10px}
 .mic.live{background:var(--err);color:#fff;border-color:var(--err);animation:p 1.2s infinite}
 textarea.listening,input.listening{outline:2px solid var(--err);border-color:var(--err)}
 </style>
@@ -87,7 +90,7 @@ textarea.listening,input.listening{outline:2px solid var(--err);border-color:var
 <header><div class="wrap">
   <div class="brand"><img class="logo" src="https://escalatech.in/images/escala-logo-h-dark.png" alt="Escala Tech" onerror="this.parentNode.style.display='none'"></div>
   <h1 id="title">SI Wish List</h1>
-  <p>Answers save straight into the SI Wish List Google Sheet. Type, or tap the mic and speak.</p>
+  <p>Tell us what you think. Type your answers, or tap the mic and speak.</p>
   <div class="who" id="who" hidden></div>
 </div></header>
 
@@ -110,7 +113,6 @@ textarea.listening,input.listening{outline:2px solid var(--err);border-color:var
 {
 /* ===== Settings ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxmwf5RKjBgjlKpdZ2RqZtQLMA9IqOMmsbBdNmJOqDXzVzB2CoV5K0i9p1665812RsTjA/exec';   // "SI Wish List website API" deployment
-const LOGIN_URL = 'https://script.google.com/a/macros/escalatech.in/s/AKfycbyaP44F7bQD1Hf5vgUEjg7nMVfS3EQ_YYKBH0VszI0NDtOeVwvelP7HcMlljE6R-iVoZQ/exec';
 const FORMS = {
   ops: {
     label: 'Operations Team',
@@ -158,6 +160,15 @@ const FORMS = {
   }
 };
 
+/* Client-facing wording (sheet columns keep the original names) */
+const LABELS = { company: 'Company name', person: 'Your name', founder: 'Your name', mobile: 'Mobile number' };
+const QTEXT = {
+  ops: { 5: "What's the most annoying part of your week?", 6: 'Anything else you would like to share (names, projects, complaints, ideas)' },
+  founder: { 6: 'Anything else you would like to share (plans, people, complaints, ideas)' }
+};
+const lbl = f => LABELS[f.key] || f.label;
+const qText = (k, i) => (QTEXT[k] && QTEXT[k][i]) || FORMS[k].questions[i];
+
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const params = new URLSearchParams(location.search);
@@ -184,13 +195,50 @@ let token = '', email = '';
     if(raw.length === 2 && +raw[1] > Date.now()) email = raw[0]; else token = '';
   }catch(e){ token = ''; }
 }
-function loginHref(){ return LOGIN_URL + '?login=1&ret=' + encodeURIComponent(location.origin + location.pathname + location.search); }
 function logout(){ store.del('siwl_token'); token = ''; email = ''; showLogin(); }
-function showLogin(){
+function showLogin(step, em){
+  stopMic();
   $('bar').hidden = true; $('who').hidden = true;
-  $('app').innerHTML = `<div class="card login"><h2>Login with your Escala Tech email</h2>
-    <p class="hint">Use your @escalatech.in Google account. You stay logged in on this device for 30 days.</p>
-    <a class="btn save" href="${esc(loginHref())}">Login</a></div>`;
+  const card = step === 'code'
+    ? `<div class="card login"><h2>Enter the code</h2>
+        <p class="hint">We sent a 6-digit code to <b>${esc(em)}</b>. Check your inbox (and spam folder).</p>
+        <input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+        <button class="btn save" id="lgVerify" type="button">Login</button>
+        <div class="err" id="lgErr"></div>
+        <button class="link" id="lgBack" type="button">Use a different email / send again</button></div>`
+    : `<div class="card login"><h2>Login with your email ID</h2>
+        <p class="hint">Enter your email. We will send you a 6-digit code. You stay logged in on this device for 30 days.</p>
+        <input id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(em || '')}">
+        <button class="btn save" id="lgSend" type="button">Send code</button>
+        <div class="err" id="lgErr"></div></div>`;
+  $('app').innerHTML = card;
+  const err = m => { $('lgErr').textContent = m || ''; };
+  if(step === 'code'){
+    const go = async () => {
+      const code = $('lgCode').value.replace(/\D/g, '');
+      if(code.length !== 6){ err('Please enter the 6-digit code.'); return; }
+      $('lgVerify').disabled = true; err('Checking…');
+      try{
+        const j = await api('verify', { email: em, code, form: ONLY });
+        store.set('siwl_token', j.token); token = j.token; email = j.email;
+        start();
+      }catch(e){ err(e.message); $('lgVerify').disabled = false; }
+    };
+    $('lgVerify').addEventListener('click', go);
+    $('lgCode').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+    $('lgBack').addEventListener('click', () => showLogin('email', em));
+    $('lgCode').focus();
+  } else {
+    const go = async () => {
+      const v = $('lgEmail').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)){ err('Please enter a valid email ID.'); return; }
+      $('lgSend').disabled = true; err('Sending code…');
+      try{ await api('sendCode', { email: v }); showLogin('code', v.toLowerCase()); }
+      catch(e){ err(e.message); $('lgSend').disabled = false; }
+    };
+    $('lgSend').addEventListener('click', go);
+    $('lgEmail').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+  }
 }
 
 /* ===== Server ===== */
@@ -214,8 +262,8 @@ function render(){
   $('title').textContent = cur === 'ops' ? 'Operations' : 'Founder';
   document.title = c.title;
   $('app').innerHTML =
-    `<div class="card"><h2>SI details</h2><div class="grid">${
-       c.info.map(f => `<div><label for="i_${f.key}">${esc(f.label)}${f.req?' <b class="req">*</b>':''}</label>
+    `<div class="card"><h2>Your details</h2><div class="grid">${
+       c.info.map(f => `<div><label for="i_${f.key}">${esc(lbl(f))}${f.req?' <b class="req">*</b>':''}</label>
          <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
      }</div></div>
      <div class="steps" id="steps">${
@@ -230,13 +278,10 @@ function renderQ(){
   const c = FORMS[cur], s = state[cur], i = qi;
   $('qwrap').innerHTML = `<div class="card" id="c${i}">
      <div class="qof">Question ${i+1} of ${c.questions.length}</div>
-     <div class="q"><span class="qn">${i+1}</span><span class="qt">${esc(c.questions[i])}</span></div>
-     <div class="field"><label for="a${i}">Their answer (word for word)</label>
+     <div class="q"><span class="qn">${i+1}</span><span class="qt">${esc(qText(cur, i))}</span></div>
+     <div class="field"><label for="a${i}">Your answer</label>
        <textarea id="a${i}" data-a="${i}">${esc(s.answers[i].a)}</textarea>
        <button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button></div>
-     <div class="field"><label for="t${i}">Action we'll take / owner</label>
-       <input id="t${i}" data-act="${i}" value="${esc(s.answers[i].act)}">
-       <button class="mic" type="button" data-mic="t${i}" title="Tap and speak">${MIC}</button></div>
    </div>`;
   count();
 }
@@ -381,7 +426,7 @@ function checkInfo(){
     miss.forEach(f => $('i_'+f.key).classList.add('bad'));
     if(mobBad) $('i_mobile').classList.add('bad');
     const first = document.querySelector('input.bad'); if(first){ first.scrollIntoView({block:'center'}); first.focus(); }
-    status(miss.length ? 'Required: ' + miss.map(f => f.label).join(', ') + '.' : 'Mobile number must be a valid 10 digit number.', 'err');
+    status(miss.length ? 'Please fill: ' + miss.map(lbl).join(', ') + '.' : 'Please enter a valid 10 digit mobile number.', 'err');
     return false;
   }
   return true;
@@ -421,15 +466,15 @@ submitBtn.addEventListener('click', () => send(false));
 saveBtn.addEventListener('click', () => send(true));
 
 /* ===== Start ===== */
-if(!token){ showLogin(); }
-else {
+function start(){
   $('who').hidden = false;
   $('who').innerHTML = 'Logged in: ' + esc(email) + ' <a id="logout">Logout</a>';
   $('logout').addEventListener('click', logout);
   $('bar').hidden = false;
   render();
-  api('visit', { form: ONLY }).catch(() => {});
 }
+if(!token){ showLogin(); }
+else { start(); api('visit', { form: ONLY }).catch(() => {}); }
 }
 </script>
 </body>
