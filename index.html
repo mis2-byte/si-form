@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI Wish List – Escala Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5FA;--card:#fff;--ink:#0F1B2D;--muted:#5B6878;--line:#DFE5EE;--brand:#1F4E9A;--brand2:#2BA3D8;--grad:linear-gradient(135deg,#2BA3D8 0%,#1F4E9A 100%);--accent:#ffd84a;--ok:#1e7d4f;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;background-color:#0B1730;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px),radial-gradient(circle at 12% 8%,rgba(43,163,216,.45),transparent 34%),radial-gradient(circle at 88% 28%,rgba(56,110,210,.42),transparent 38%),radial-gradient(circle at 20% 78%,rgba(43,163,216,.22),transparent 36%),radial-gradient(circle at 80% 100%,rgba(31,78,154,.45),transparent 42%),linear-gradient(160deg,#0B1730 0%,#122A52 55%,#0E2144 100%);background-size:22px 22px,auto,auto,auto,auto,auto;background-attachment:fixed}
+header{background:transparent;color:#fff;padding:22px 16px 4px}
+.qof{letter-spacing:.02em}
+.step{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.step.on{background:#fff}
+.card{border-color:rgba(255,255,255,.6)!important;box-shadow:0 10px 30px rgba(3,10,25,.35)!important}
+header .wrap{text-align:center}
+.brand{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;margin:0 0 16px;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(3,10,25,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.logo{height:46px;width:auto;display:block;filter:drop-shadow(0 4px 16px rgba(43,163,216,.45))}
+header h1{font-size:clamp(26px,4vw,36px)}
+@media(max-width:600px){.logo{height:32px}.brand{padding:10px 18px}}
+.wrap{max-width:900px;margin:0 auto}
+h1{margin:0 0 4px;font-size:clamp(22px,3.4vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+header p{margin:0 0 16px;color:#B9C7DD;font-size:14px}
+.tabs[hidden]{display:none}
+header:has(.tabs[hidden]){padding-bottom:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:700 15px Manrope,sans-serif;border:0;padding:12px 18px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--bg);color:var(--brand)}
+main{padding:16px 16px 120px}
+.tip{background:#FCE7A4;border:1px solid #E9C55A;color:#4A3A08;padding:12px 14px;border-radius:10px;font-weight:600;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.05)}
+.card h2{margin:0 0 14px;font-size:16px;color:var(--brand);text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+input,textarea{width:100%;font:16px Manrope,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+textarea{min-height:96px;resize:vertical}
+.q{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.qn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800}
+.qt{font-weight:700;font-size:18px;line-height:1.4;padding-top:2px}
+.field{position:relative;margin-top:10px}
+.field textarea,.field input{padding-right:56px}
+.mic{position:absolute;right:6px;top:26px;width:44px;height:44px;border-radius:50%;border:1px solid #CFE6F4;background:#F1F8FD;cursor:pointer;display:grid;place-items:center;color:var(--brand)}
+.mic svg{width:20px;height:20px}
+.mic.live{background:var(--err);color:#fff;border-color:var(--err);animation:p 1.2s infinite}
+@keyframes p{50%{box-shadow:0 0 0 8px rgba(179,38,30,.2)}}
+.done .qn{background:var(--ok)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lang{font:600 14px Manrope,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;min-height:44px}
+.btn{font:800 16px Manrope,sans-serif;border:0;border-radius:10px;padding:12px 22px;min-height:44px;cursor:pointer}
+.submit{background:var(--ok);color:#fff;box-shadow:0 4px 12px rgba(30,125,79,.3)}
+.submit:disabled{opacity:.6;cursor:wait}
+.save{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(31,78,154,.3)}
+.save:disabled{opacity:.6;cursor:wait}
+.new{background:#e8edf3;color:var(--ink)}
+.paste{background:var(--ok);color:#fff;animation:p 1.4s infinite}
+.btn[hidden]{display:none}
+.status{width:100%;font-size:14px;font-weight:700}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+.req{color:var(--err)}
+input.bad{border-color:var(--err);outline:2px solid var(--err)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:thin}
+.step{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--muted);font:800 16px Manrope,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.step svg{width:20px;height:20px}
+.step.on{border-color:var(--brand2);color:var(--brand);box-shadow:0 0 0 3px rgba(43,163,216,.2)}
+.step.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.done.on{box-shadow:0 0 0 3px rgba(30,125,79,.25)}
+.qof{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.nav{padding:0 14px;display:inline-flex;align-items:center;gap:4px;background:#e8edf3;color:var(--ink);font-size:15px}
+.nav svg{width:22px;height:22px}.nav:disabled{opacity:.35;cursor:default}
+.count{font-weight:700;flex:1;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+.who{margin:-6px 0 14px;font-size:13px;color:#B9C7DD}
+.who a{color:#8fd3f5;margin-left:8px;cursor:pointer;text-decoration:underline}
+.login{max-width:440px;margin:24px auto;text-align:center}
+.login .btn{display:block;width:100%;text-decoration:none;margin-top:14px}
+.mic.live{background:var(--err);color:#fff;border-color:var(--err);animation:p 1.2s infinite}
+textarea.listening,input.listening{outline:2px solid var(--err);border-color:var(--err)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img class="logo" src="https://escalatech.in/images/escala-logo-h-dark.png" alt="Escala Tech" onerror="this.parentNode.style.display='none'"></div>
+  <h1 id="title">SI Wish List</h1>
+  <p>Answers save straight into the SI Wish List Google Sheet. Type, or tap the mic and speak.</p>
+  <div class="who" id="who" hidden></div>
+</div></header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<div class="bar" id="bar" hidden><div class="wrap">
+  <button class="btn nav" id="prevBtn" type="button" aria-label="Previous question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Previous</button>
+  <button class="btn nav" id="nextBtn" type="button" aria-label="Next question">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="btn submit" id="submitBtn" type="button" title="Save this answer to the sheet now">Save</button>
+  <span class="count" id="count">0 / 7 answered</span>
+  <select class="lang" id="lang" title="Language for typing and voice">
+    <option value="en-IN">English</option>
+    <option value="hi-IN">हिन्दी (Hindi)</option>
+  </select>
+  <button class="btn save" id="saveBtn" type="button">Final Submit</button>
+  <div class="status" id="status"></div>
+</div></div>
+
+<script>
+{
+/* ===== Settings ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxmwf5RKjBgjlKpdZ2RqZtQLMA9IqOMmsbBdNmJOqDXzVzB2CoV5K0i9p1665812RsTjA/exec';   // "SI Wish List website API" deployment
+const LOGIN_URL = 'https://script.google.com/a/macros/escalatech.in/s/AKfycbyaP44F7bQD1Hf5vgUEjg7nMVfS3EQ_YYKBH0VszI0NDtOeVwvelP7HcMlljE6R-iVoZQ/exec';
+const FORMS = {
+  ops: {
+    label: 'Operations Team',
+    title: 'SI Wish List – Operations team',
+    sheet: 'SI Ops - Responses',
+    nextDueDays: 90,            // change to 60 if the call cycle is 60 days
+    dateLabel: 'Date of call',
+    tip: 'Ask about frustrations with the industry, not "how are we doing". Write their answers word for word.',
+    info: [
+      { key: 'company', label: 'SI company', req: true },
+      { key: 'person', label: 'Person spoken to', req: true },
+      { key: 'mobile', label: 'Mobile number', type: 'tel', req: true }
+    ],
+    questions: [
+      'What frustrates you most when dealing with distributors in this industry?',
+      'Where did a project get stuck or delayed in the last two months, and why?',
+      'What do you end up doing yourselves that you wish a distributor handled for you?',
+      'If you could change one thing about how you get products, support or RMAs from distributors, what would it be?',
+      'What is the one thing you wish a distributor did for you that nobody does?',
+      'If they said "nothing" anywhere: what\'s the most annoying part of your week?',
+      'Anything else they mentioned (names, projects, complaints, ideas)'
+    ]
+  },
+  founder: {
+    label: 'SI Founder',
+    title: 'SI Wish List – Founder to SI founder',
+    sheet: 'SI Founder - Responses',
+    nextDueDays: 182,
+    dateLabel: 'Date of meeting',
+    tip: 'Ask about their business and the industry, not about our service. Write their answers word for word.',
+    info: [
+      { key: 'company', label: 'SI company', req: true },
+      { key: 'founder', label: 'SI founder', req: true },
+      { key: 'mobile', label: 'Mobile number', type: 'tel', req: true }
+    ],
+    questions: [
+      'What\'s your biggest challenge in growing your business right now?',
+      'What keeps you up at night about the next 12 months?',
+      'What frustrates you most about the home automation / AV industry in India?',
+      'If you had a magic wand, what would your ideal distributor partner do for you?',
+      'What\'s the one thing you wish someone in our industry would do for you that no one does?',
+      'Who else is like you that we should be working with?',
+      'Anything else they mentioned (plans, people, complaints, ideas)'
+    ]
+  }
+};
+
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const params = new URLSearchParams(location.search);
+const ONLY = FORMS[params.get('f')] ? params.get('f') : '';
+let cur = ONLY || 'ops', qi = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(msg, cls){ const el = $('status'); el.textContent = msg; el.className = 'status ' + (cls||''); }
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ===== Login (Escala Tech Google account) ===== */
+let token = '', email = '';
+{
+  const m = location.hash.match(/[#&]t=([^&]+)/);
+  if(m){ store.set('siwl_token', decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); }
+  token = store.get('siwl_token') || '';
+  try{
+    const body = token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');
+    const raw = new TextDecoder().decode(Uint8Array.from(atob(body), c => c.charCodeAt(0))).split('|');
+    if(raw.length === 2 && +raw[1] > Date.now()) email = raw[0]; else token = '';
+  }catch(e){ token = ''; }
+}
+function loginHref(){ return LOGIN_URL + '?login=1&ret=' + encodeURIComponent(location.origin + location.pathname + location.search); }
+function logout(){ store.del('siwl_token'); token = ''; email = ''; showLogin(); }
+function showLogin(){
+  $('bar').hidden = true; $('who').hidden = true;
+  $('app').innerHTML = `<div class="card login"><h2>Login with your Escala Tech email</h2>
+    <p class="hint">Use your @escalatech.in Google account. You stay logged in on this device for 30 days.</p>
+    <a class="btn save" href="${esc(loginHref())}">Login</a></div>`;
+}
+
+/* ===== Server ===== */
+async function api(action, data){
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, token }, data)) });
+  const j = await r.json();
+  if(!j.ok){ if(j.error === 'LOGIN'){ logout(); throw new Error('Please login again'); } throw new Error(j.error); }
+  return j;
+}
+
+/* ===== Form state ===== */
+const state = {};
+function blank(k){ return { id:'', info:{}, answers: FORMS[k].questions.map(() => ({a:'', act:''})) }; }
+function load(k){ try{ const s = JSON.parse(store.get('siwl_' + k)); if(s && s.answers) return s; }catch(e){} return blank(k); }
+function keep(){ store.set('siwl_' + cur, JSON.stringify(state[cur])); }
+Object.keys(FORMS).forEach(k => state[k] = load(k));
+
+function render(){
+  stopMic();
+  const c = FORMS[cur], s = state[cur];
+  $('title').textContent = cur === 'ops' ? 'Operations' : 'Founder';
+  document.title = c.title;
+  $('app').innerHTML =
+    `<div class="card"><h2>SI details</h2><div class="grid">${
+       c.info.map(f => `<div><label for="i_${f.key}">${esc(f.label)}${f.req?' <b class="req">*</b>':''}</label>
+         <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
+     }</div></div>
+     <div class="steps" id="steps">${
+       c.questions.map((q,i) => `<button type="button" class="step" data-step="${i}" aria-label="Question ${i+1}"></button>`).join('')
+     }</div>
+     <div id="qwrap"></div>`;
+  if(qi >= c.questions.length) qi = 0;
+  renderQ();
+}
+function renderQ(){
+  stopMic();
+  const c = FORMS[cur], s = state[cur], i = qi;
+  $('qwrap').innerHTML = `<div class="card" id="c${i}">
+     <div class="qof">Question ${i+1} of ${c.questions.length}</div>
+     <div class="q"><span class="qn">${i+1}</span><span class="qt">${esc(c.questions[i])}</span></div>
+     <div class="field"><label for="a${i}">Their answer (word for word)</label>
+       <textarea id="a${i}" data-a="${i}">${esc(s.answers[i].a)}</textarea>
+       <button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button></div>
+     <div class="field"><label for="t${i}">Action we'll take / owner</label>
+       <input id="t${i}" data-act="${i}" value="${esc(s.answers[i].act)}">
+       <button class="mic" type="button" data-mic="t${i}" title="Tap and speak">${MIC}</button></div>
+   </div>`;
+  count();
+}
+function goTo(i){
+  const n = FORMS[cur].questions.length;
+  if(i < 0 || i >= n || i === qi) return;
+  qi = i; renderQ();
+  const st = document.querySelector('.step[data-step="' + i + '"]'); if(st) st.scrollIntoView({block:'nearest', inline:'center'});
+}
+function count(){
+  const s = state[cur]; let n = 0;
+  s.answers.forEach((x,i) => {
+    const done = !!x.a.trim(); if(done) n++;
+    const el = $('c'+i); if(el) el.classList.toggle('done', done);
+    const st = document.querySelector('.step[data-step="' + i + '"]');
+    if(st){
+      st.classList.toggle('done', done); st.classList.toggle('on', i === qi);
+      const want = done ? 'tick' : 'num';
+      if(st.dataset.show !== want){ st.dataset.show = want; st.innerHTML = done ? TICK : String(i + 1); }
+    }
+  });
+  $('count').textContent = n + ' / ' + s.answers.length + ' answered';
+  $('prevBtn').disabled = qi === 0;
+  $('nextBtn').disabled = qi === s.answers.length - 1;
+}
+function syncField(t){
+  const s = state[cur];
+  if(t.dataset.info){ s.info[t.dataset.info] = t.value; t.classList.remove('bad'); }
+  if(t.dataset.a) s.answers[+t.dataset.a].a = t.value;
+  if(t.dataset.act) s.answers[+t.dataset.act].act = t.value;
+  keep(); count();
+}
+$('app').addEventListener('input', e => syncField(e.target));
+$('app').addEventListener('click', e => {
+  const st = e.target.closest('.step'); if(st){ goTo(+st.dataset.step); return; }
+  const b = e.target.closest('.mic'); if(b) toggleMic(b);
+});
+$('prevBtn').addEventListener('click', () => goTo(qi - 1));
+$('nextBtn').addEventListener('click', () => goTo(qi + 1));
+
+/* ===== Language + Hindi typing ===== */
+const langSel = $('lang');
+{ const L = store.get('siwl_lang'); if(L) langSel.value = L; }
+const isHi = () => langSel.value === 'hi-IN';
+langSel.addEventListener('change', () => {
+  store.set('siwl_lang', langSel.value);
+  const restart = micBtn; stopMic(); if(restart) toggleMic(restart);
+  status(isHi() ? 'हिन्दी on: English letters mein likho aur space dabao, Hindi ban jaayega. Mic bhi Hindi sunega.' : 'English on.', 'ok');
+});
+async function translit(word){
+  const u = 'https://inputtools.google.com/request?itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&text=' + encodeURIComponent(word);
+  const j = await (await fetch(u)).json();
+  if(j[0] !== 'SUCCESS' || !j[1] || !j[1][0]) return word;
+  return j[1].map(x => (x[1] && x[1][0]) || x[0]).join('');
+}
+const tcache = {};
+let tBusy = false, tAgain = null;
+const LAT = /[A-Za-z]+(?=[\s.,?!;:])/g;
+async function hindiFix(t, all){
+  if(tBusy){ tAgain = t; return; }
+  tBusy = true;
+  try{
+    const re = all ? /[A-Za-z]+/g : LAT;
+    const words = [...new Set(t.value.match(re) || [])].filter(w => !(w in tcache));
+    await Promise.all(words.map(w => translit(w).then(h => { tcache[w] = h || w; }).catch(() => {})));
+    let caret = t.selectionStart, delta = 0;
+    const v = t.value.replace(re, (w, off) => { const h = tcache[w] || w; if(off < caret) delta += h.length - w.length; return h; });
+    if(v !== t.value){ t.value = v; caret += delta; try{ t.setSelectionRange(caret, caret); }catch(err){} syncField(t); }
+  }finally{
+    tBusy = false;
+    if(tAgain){ const x = tAgain; tAgain = null; hindiFix(x); }
+  }
+}
+$('app').addEventListener('input', e => {
+  const t = e.target;
+  if(!isHi() || !('a' in t.dataset || 'act' in t.dataset)) return;
+  if(e.inputType !== 'insertText' && e.inputType !== 'insertLineBreak' && e.inputType !== 'insertFromPaste') return;
+  const d = e.inputType === 'insertText' ? e.data : '\n';
+  if(d && /[\s.,?!;:]/.test(d)) hindiFix(t);
+});
+
+/* ===== Voice typing, right in the box ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, micBtn = null, micEl = null, micBase = '', micDone = '';
+function stopMic(){
+  const r = rec; rec = null;
+  if(micBtn) micBtn.classList.remove('live');
+  if(micEl){ micEl.classList.remove('listening'); if(isHi()) hindiFix(micEl, true); }
+  micBtn = null; micEl = null;
+  if(r){ try{ r.stop(); }catch(e){} }
+}
+function startRec(){
+  const r = new SR(); rec = r;
+  r.lang = langSel.value; r.continuous = true; r.interimResults = true;
+  micBase = micEl.value.replace(/\s+$/, ''); micBase = micBase ? micBase + ' ' : ''; micDone = '';
+  r.onresult = e => {
+    if(r !== rec) return;
+    let interim = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal) micDone += t.trim() + ' '; else interim += t;
+    }
+    micEl.value = micBase + micDone + interim;
+    micEl.scrollTop = micEl.scrollHeight;
+    syncField(micEl);
+  };
+  r.onerror = e => {
+    if(r !== rec) return;
+    const m = {
+      'not-allowed': 'Mic ki permission nahi mili. Address bar mein mic icon pe click karke Allow karo.',
+      'service-not-allowed': 'Mic ki permission nahi mili. Address bar mein mic icon pe click karke Allow karo.',
+      'audio-capture': 'Mic nahi mila. Mic laga hai ya nahi check karo.',
+      'network': 'Voice typing ke liye internet chahiye.'
+    }[e.error];
+    if(m){ status(m, 'err'); stopMic(); }
+  };
+  r.onend = () => { if(r === rec){ try{ startRec(); }catch(e){ stopMic(); } } };   // keep listening until the mic is tapped again
+  r.start();
+}
+function toggleMic(btn){
+  const same = micBtn === btn;
+  stopMic();
+  if(same) { status('Mic band.', ''); return; }
+  if(!SR){ status('Voice typing ke liye ye page Chrome mein kholo.', 'err'); return; }
+  micBtn = btn; micEl = $(btn.dataset.mic);
+  btn.classList.add('live'); micEl.classList.add('listening');
+  try{ startRec(); }catch(e){ stopMic(); status('Mic start nahi hua, dobara dabao.', 'err'); return; }
+  status('Bolte jao, text box mein aata jayega. Rokne ke liye mic dobara dabao.', 'ok');
+}
+
+/* ===== Save & Final Submit ===== */
+const saveBtn = $('saveBtn'), submitBtn = $('submitBtn');
+function checkInfo(){
+  const s = state[cur], c = FORMS[cur];
+  document.querySelectorAll('input.bad').forEach(x => x.classList.remove('bad'));
+  const miss = c.info.filter(f => f.req && !String(s.info[f.key]||'').trim());
+  let mob = String(s.info.mobile||'').replace(/\D/g,'');
+  if(mob.length === 12 && mob.startsWith('91')) mob = mob.slice(2);
+  if(mob.length === 11 && mob.startsWith('0')) mob = mob.slice(1);
+  const mobBad = !miss.some(f => f.key === 'mobile') && !/^[6-9]\d{9}$/.test(mob);
+  if(miss.length || mobBad){
+    miss.forEach(f => $('i_'+f.key).classList.add('bad'));
+    if(mobBad) $('i_mobile').classList.add('bad');
+    const first = document.querySelector('input.bad'); if(first){ first.scrollIntoView({block:'center'}); first.focus(); }
+    status(miss.length ? 'Required: ' + miss.map(f => f.label).join(', ') + '.' : 'Mobile number must be a valid 10 digit number.', 'err');
+    return false;
+  }
+  return true;
+}
+async function send(final){
+  stopMic();
+  if(!checkInfo()) return;
+  const s = state[cur];
+  if(!final && !s.answers[qi].a.trim()){
+    status('Question ' + (qi + 1) + ' ka answer likho, phir Save karo.', 'err');
+    const box = $('a' + qi); if(box) box.focus();
+    return;
+  }
+  saveBtn.disabled = true; submitBtn.disabled = true;
+  status(final ? 'Submitting…' : 'Saving question ' + (qi + 1) + '…');
+  const formKey = cur, qNow = qi;
+  try{
+    const { res } = await api('save', { payload: { form: formKey, id: s.id, info: s.info, answers: s.answers } });
+    if(final){
+      state[formKey] = blank(formKey); qi = 0;
+      store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
+      if(formKey === cur){ render(); window.scrollTo(0,0); }
+      status('Final submit done (' + res.answered + ' of ' + res.total + ' questions answered). Form is ready for the next entry.', 'ok');
+    } else {
+      state[formKey].id = res.id;
+      store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
+      status('Question ' + (qNow + 1) + ' saved (' + res.answered + ' of ' + res.total + ' in the sheet). Aage badho, last mein Final Submit dabana.', 'ok');
+      if(formKey === cur && qi === qNow && qi < FORMS[cur].questions.length - 1) goTo(qi + 1);
+    }
+  }catch(err){
+    status('Not sent: ' + (err && err.message ? err.message : err) + '. Your answers are still here, try again.', 'err');
+  }finally{
+    saveBtn.disabled = false; submitBtn.disabled = false;
+  }
+}
+submitBtn.addEventListener('click', () => send(false));
+saveBtn.addEventListener('click', () => send(true));
+
+/* ===== Start ===== */
+if(!token){ showLogin(); }
+else {
+  $('who').hidden = false;
+  $('who').innerHTML = 'Logged in: ' + esc(email) + ' <a id="logout">Logout</a>';
+  $('logout').addEventListener('click', logout);
+  $('bar').hidden = false;
+  render();
+  api('visit', { form: ONLY }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
