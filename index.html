@@ -306,9 +306,7 @@ function render(){
      }<div class="gwrap"><span class="glabel">Email ID <b class="req">*</b></span>${
        s.info.gEmail
          ? `<div class="gchip">&#10003; Signed in as <b>${esc(s.info.gEmail)}</b> <a id="gChange">Change</a></div>`
-         : `<div id="gBtn"></div>${s.info.manual
-             ? `<input id="i_email" data-info="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(s.info.email||'')}">`
-             : `<a class="glink" id="gManual">No Google account? Type your email instead</a>`}`
+         : `<div id="gBtn"></div>`
      }</div>
      </div>
      <label class="agree"><input type="checkbox" id="i_agree" data-info="agree"${s.info.agree ? ' checked' : ''}><span>I agree to share my email ID with Escala Tech <b class="req">*</b></span></label></div>
@@ -513,16 +511,9 @@ function checkInfo(){
     return false;
   }
   if(!s.info.gEmail){
-    if(!s.info.manual){
-      const g = $('gBtn'); if(g) g.scrollIntoView({block:'center'});
-      status('Please sign in with Google (or type your email) to continue.', 'err');
-      return false;
-    }
-    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s.info.email||'').trim())){
-      const el = $('i_email'); el.classList.add('bad'); el.scrollIntoView({block:'center'}); el.focus();
-      status('Please enter a valid email ID.', 'err');
-      return false;
-    }
+    const g = $('gBtn'); if(g) g.scrollIntoView({block:'center'});
+    status('Please sign in with Google to continue.', 'err');
+    return false;
   }
   if(s.info.agree !== true){
     const box = $('i_agree').closest('.agree'); box.classList.add('bad'); box.scrollIntoView({block:'center'});
