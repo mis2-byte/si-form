@@ -303,13 +303,9 @@ function render(){
     `<div class="card"><h2>Your details</h2><div class="grid">${
        c.info.map(f => `<div><label for="i_${f.key}">${esc(lbl(f))}${f.req?' <b class="req">*</b>':''}</label>
          <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
-     }<div class="gwrap"><span class="glabel">Email ID <b class="req">*</b></span>${
-       s.info.gEmail
-         ? `<div class="gchip">&#10003; Signed in as <b>${esc(s.info.gEmail)}</b> <a id="gChange">Change</a></div>`
-         : `<div id="gBtn"></div>`
      }</div>
-     </div>
-     <label class="agree"><input type="checkbox" id="i_agree" data-info="agree"${s.info.agree ? ' checked' : ''}><span>I agree to share my email ID with Escala Tech <b class="req">*</b></span></label></div>
+     <label class="agree"><input type="checkbox" id="i_agree"${s.info.agree && s.info.gEmail ? ' checked' : ''}><span>I agree to share my email ID${s.info.gEmail ? ' (<b>' + esc(s.info.gEmail) + '</b>)' : ''} with Escala Tech <b class="req">*</b></span></label>${
+       s.info.gEmail ? ' <a class="glink" id="gChange">Use another email</a>' : ''}</div>
      <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
      <div class="steps" id="steps">${
        c.questions.map((q,i) => `<button type="button" class="step" data-step="${i}" aria-label="Question ${i+1}"></button>`).join('')
@@ -317,31 +313,37 @@ function render(){
      <div id="qwrap"></div>`;
   if(qi >= c.questions.length) qi = 0;
   renderQ();
-  drawG();
-  const ch = $('gChange'); if(ch) ch.addEventListener('click', () => { const x = state[cur].info; delete x.gEmail; delete x.idToken; delete x.gExp; keep(); render(); });
-  const mn = $('gManual'); if(mn) mn.addEventListener('click', () => { state[cur].info.manual = true; keep(); render(); const e = $('i_email'); if(e) e.focus(); });
+  $('i_agree').addEventListener('click', e => {
+    const x = state[cur].info;
+    if(e.target.checked && !(x.gEmail && x.gExp > Date.now() + 60000)){ e.preventDefault(); askG(); return; }   // ticking opens Google's account chooser
+    x.agree = e.target.checked; e.target.closest('.agree').classList.remove('bad'); keep();
+  });
+  const ch = $('gChange'); if(ch) ch.addEventListener('click', () => askG());
 }
 
 /* ===== Sign in with Google (gives us the client's email) ===== */
 const GCID = '376801245467-i1lghsad2c3sps35emumvvedq3nu4dqn.apps.googleusercontent.com';
-let gReady = false;
+let gClient = null;
 function initG(){
-  if(!(window.google && google.accounts && google.accounts.id)){ setTimeout(initG, 300); return; }
-  google.accounts.id.initialize({ client_id: GCID, callback: onG, auto_select: false, cancel_on_tap_outside: true });
-  gReady = true; drawG();
+  if(!(window.google && google.accounts && google.accounts.oauth2)){ setTimeout(initG, 300); return; }
+  gClient = google.accounts.oauth2.initTokenClient({
+    client_id: GCID, scope: 'openid email', callback: onG,
+    error_callback: () => status('Please choose your Google account to tick this box.', 'err')
+  });
 }
-function drawG(){
-  const el = $('gBtn');
-  if(el && gReady) google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+function askG(){
+  if(!gClient){ status('Please wait a second and tick again.', 'err'); return; }
+  gClient.requestAccessToken({ prompt: 'select_account' });
 }
-function onG(resp){
+async function onG(resp){
   try{
-    let b = resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); b += '='.repeat((4 - b.length % 4) % 4);
-    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    if(!resp || !resp.access_token) throw new Error('no token');
+    const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + resp.access_token } }).then(r => r.json());
+    if(!u.email) throw new Error('no email');
     const x = state[cur].info;
-    x.idToken = resp.credential; x.gEmail = p.email; x.gExp = p.exp * 1000; x.email = p.email; x.manual = false;
-    keep(); render(); status('Signed in as ' + p.email, 'ok');
-  }catch(e){ status('Google sign-in did not work. Please try again.', 'err'); }
+    x.idToken = resp.access_token; x.gEmail = u.email; x.gExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000; x.email = u.email; x.agree = true; x.manual = false;
+    keep(); render(); status('Thank you! Email ID: ' + u.email, 'ok');
+  }catch(e){ status('Could not get your email ID. Please tick the box again.', 'err'); }
 }
 function renderQ(){
   stopMic();
@@ -505,17 +507,10 @@ function checkInfo(){
     status(miss.length ? 'Please fill: ' + miss.map(lbl).join(', ') + '.' : 'Please enter a valid 10 digit mobile number.', 'err');
     return false;
   }
-  if(s.info.gEmail && !(s.info.gExp > Date.now() + 60000)){   // Google sign-in lasts about an hour
-    delete s.info.gEmail; delete s.info.idToken; delete s.info.gExp; keep(); render();
-    status('Your Google sign-in has expired. Please sign in with Google again.', 'err');
-    return false;
+  if(s.info.gEmail && !(s.info.gExp > Date.now() + 60000)){   // Google access lasts about an hour
+    delete s.info.gEmail; delete s.info.idToken; delete s.info.gExp; s.info.agree = false; keep(); render();
   }
-  if(!s.info.gEmail){
-    const g = $('gBtn'); if(g) g.scrollIntoView({block:'center'});
-    status('Please sign in with Google to continue.', 'err');
-    return false;
-  }
-  if(s.info.agree !== true){
+  if(s.info.agree !== true || !s.info.gEmail){
     const box = $('i_agree').closest('.agree'); box.classList.add('bad'); box.scrollIntoView({block:'center'});
     status('Please tick the box to share your email ID.', 'err');
     return false;
@@ -558,7 +553,8 @@ async function send(final){
   }catch(err){
     if(err && err.message === 'GOOGLE_LOGIN'){
       const x = state[formKey].info; delete x.gEmail; delete x.idToken; delete x.gExp; keep(); if(formKey === cur) render();
-      status('Please sign in with Google again, then press the button again. Your answers are still here.', 'err');
+      x.agree = false; keep(); if(formKey === cur) render();
+      status('Please tick the email box again, then press the button again. Your answers are still here.', 'err');
       return;
     }
     status('Not sent: ' + (err && err.message ? err.message : err) + '. Your answers are still here, try again.', 'err');
