@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SI Wish List – Escala Tech</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 :root{--bg:#F2F5FA;--card:#fff;--ink:#0F1B2D;--muted:#5B6878;--line:#DFE5EE;--brand:#1F4E9A;--brand2:#2BA3D8;--grad:linear-gradient(135deg,#2BA3D8 0%,#1F4E9A 100%);--accent:#ffd84a;--ok:#1e7d4f;--err:#b3261e}
 *{box-sizing:border-box;min-width:0}
@@ -87,6 +88,13 @@ textarea.listening,input.listening{outline:2px solid var(--err);border-color:var
 textarea[readonly],input[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
 .locked{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ok)}
 /* ---- polish ---- */
+.gwrap{grid-column:1/-1}
+.glabel{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.gchip{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:#EAF7EF;border:1px solid #BFE3CC;color:#14532D;font-size:14px}
+.gchip a,.glink{color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;font-size:13px}
+.glink{display:inline-block;margin-top:8px}
+#gBtn{min-height:44px}
+.gwrap input{margin-top:8px;max-width:420px}
 .agree{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;padding:8px 10px;border-radius:10px;border:1px solid transparent}
 .agree input{width:20px;height:20px;padding:0;margin:0;flex:none;accent-color:var(--brand);cursor:pointer}
 .agree.bad{border-color:var(--err);background:#FDECEA}
@@ -295,8 +303,13 @@ function render(){
     `<div class="card"><h2>Your details</h2><div class="grid">${
        c.info.map(f => `<div><label for="i_${f.key}">${esc(lbl(f))}${f.req?' <b class="req">*</b>':''}</label>
          <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
-     }<div><label for="i_email">Email ID <b class="req">*</b></label>
-         <input id="i_email" data-info="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(s.info.email||'')}"></div>
+     }<div class="gwrap"><span class="glabel">Email ID <b class="req">*</b></span>${
+       s.info.gEmail
+         ? `<div class="gchip">&#10003; Signed in as <b>${esc(s.info.gEmail)}</b> <a id="gChange">Change</a></div>`
+         : `<div id="gBtn"></div>${s.info.manual
+             ? `<input id="i_email" data-info="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(s.info.email||'')}">`
+             : `<a class="glink" id="gManual">No Google account? Type your email instead</a>`}`
+     }</div>
      </div>
      <label class="agree"><input type="checkbox" id="i_agree" data-info="agree"${s.info.agree ? ' checked' : ''}><span>I agree to share my email ID with Escala Tech <b class="req">*</b></span></label></div>
      <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
@@ -306,6 +319,31 @@ function render(){
      <div id="qwrap"></div>`;
   if(qi >= c.questions.length) qi = 0;
   renderQ();
+  drawG();
+  const ch = $('gChange'); if(ch) ch.addEventListener('click', () => { const x = state[cur].info; delete x.gEmail; delete x.idToken; delete x.gExp; keep(); render(); });
+  const mn = $('gManual'); if(mn) mn.addEventListener('click', () => { state[cur].info.manual = true; keep(); render(); const e = $('i_email'); if(e) e.focus(); });
+}
+
+/* ===== Sign in with Google (gives us the client's email) ===== */
+const GCID = '376801245467-i1lghsad2c3sps35emumvvedq3nu4dqn.apps.googleusercontent.com';
+let gReady = false;
+function initG(){
+  if(!(window.google && google.accounts && google.accounts.id)){ setTimeout(initG, 300); return; }
+  google.accounts.id.initialize({ client_id: GCID, callback: onG, auto_select: false, cancel_on_tap_outside: true });
+  gReady = true; drawG();
+}
+function drawG(){
+  const el = $('gBtn');
+  if(el && gReady) google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+}
+function onG(resp){
+  try{
+    let b = resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); b += '='.repeat((4 - b.length % 4) % 4);
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    const x = state[cur].info;
+    x.idToken = resp.credential; x.gEmail = p.email; x.gExp = p.exp * 1000; x.email = p.email; x.manual = false;
+    keep(); render(); status('Signed in as ' + p.email, 'ok');
+  }catch(e){ status('Google sign-in did not work. Please try again.', 'err'); }
 }
 function renderQ(){
   stopMic();
@@ -469,10 +507,22 @@ function checkInfo(){
     status(miss.length ? 'Please fill: ' + miss.map(lbl).join(', ') + '.' : 'Please enter a valid 10 digit mobile number.', 'err');
     return false;
   }
-  if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s.info.email||'').trim())){
-    const el = $('i_email'); el.classList.add('bad'); el.scrollIntoView({block:'center'}); el.focus();
-    status('Please enter a valid email ID.', 'err');
+  if(s.info.gEmail && !(s.info.gExp > Date.now() + 60000)){   // Google sign-in lasts about an hour
+    delete s.info.gEmail; delete s.info.idToken; delete s.info.gExp; keep(); render();
+    status('Your Google sign-in has expired. Please sign in with Google again.', 'err');
     return false;
+  }
+  if(!s.info.gEmail){
+    if(!s.info.manual){
+      const g = $('gBtn'); if(g) g.scrollIntoView({block:'center'});
+      status('Please sign in with Google (or type your email) to continue.', 'err');
+      return false;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s.info.email||'').trim())){
+      const el = $('i_email'); el.classList.add('bad'); el.scrollIntoView({block:'center'}); el.focus();
+      status('Please enter a valid email ID.', 'err');
+      return false;
+    }
   }
   if(s.info.agree !== true){
     const box = $('i_agree').closest('.agree'); box.classList.add('bad'); box.scrollIntoView({block:'center'});
@@ -499,7 +549,8 @@ async function send(final){
   status(final ? 'Submitting…' : 'Saving question ' + (qi + 1) + '…');
   const formKey = cur, qNow = qi;
   try{
-    const { res } = await api('save', { payload: { form: formKey, id: s.id, info: s.info, answers: s.answers } });
+    const info = Object.assign({}, s.info); if(!info.gEmail) delete info.idToken; if(info.gEmail) info.email = info.gEmail;
+    const { res } = await api('save', { payload: { form: formKey, id: s.id, info: info, answers: s.answers } });
     if(final){
       state[formKey] = blank(formKey); qi = 0;
       store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
@@ -514,6 +565,11 @@ async function send(final){
       if(formKey === cur && qi === qNow){ if(last) renderQ(); else goTo(qi + 1); }
     }
   }catch(err){
+    if(err && err.message === 'GOOGLE_LOGIN'){
+      const x = state[formKey].info; delete x.gEmail; delete x.idToken; delete x.gExp; keep(); if(formKey === cur) render();
+      status('Please sign in with Google again, then press the button again. Your answers are still here.', 'err');
+      return;
+    }
     status('Not sent: ' + (err && err.message ? err.message : err) + '. Your answers are still here, try again.', 'err');
   }finally{
     saveBtn.disabled = false; submitBtn.disabled = false;
@@ -528,6 +584,7 @@ function start(){
   render();
 }
 start();   // opens straight away, no login
+initG();
 }
 </script>
 </body>
