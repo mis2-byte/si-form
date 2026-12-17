@@ -143,7 +143,7 @@ textarea{min-height:120px}
     <option value="en-IN">English</option>
     <option value="hi-IN">हिन्दी (Hindi)</option>
   </select>
-  <button class="btn save" id="saveBtn" type="button" hidden>Final Submit</button>
+  <button class="btn save" id="saveBtn" type="button" hidden>Submit</button>
   <div class="status" id="status"></div>
 </div></div>
 
@@ -546,13 +546,13 @@ async function send(final){
       state[formKey] = blank(formKey); qi = 0;
       store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
       if(formKey === cur){ render(); window.scrollTo(0,0); }
-      status('Final submit done (' + res.answered + ' of ' + res.total + ' questions answered). Form is ready for the next entry.', 'ok');
+      status('Submitted (' + res.answered + ' of ' + res.total + ' questions answered). Form is ready for the next entry.', 'ok');
     } else {
       state[formKey].id = res.id;
       state[formKey].answers.forEach((x, i) => { if(x.a.trim() || i === qNow) x.locked = true; });   // saved answers can't be edited any more
       store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
       const last = qNow === FORMS[formKey].questions.length - 1;
-      status(last ? 'All done. Press Final Submit to send your answers.' : 'Question ' + (qNow + 1) + ' saved. Please go to the next question.', 'ok');
+      status(last ? 'All done. Press Submit to send your answers.' : 'Question ' + (qNow + 1) + ' saved. Please go to the next question.', 'ok');
       if(formKey === cur && qi === qNow){ if(last) renderQ(); else goTo(qi + 1); }
     }
   }catch(err){
