@@ -451,6 +451,12 @@ function stopMic(){
   micBtn = null; micEl = null;
   if(r){ try{ r.stop(); }catch(e){} }
 }
+// typing (or pasting / deleting) by hand while the mic is on turns the mic off
+document.addEventListener('beforeinput', e => {
+  if(rec && e.target.matches && e.target.matches('textarea, input')){
+    stopMic(); status('Mic band ho gaya. Ab type karke edit kar sakte ho.', '');
+  }
+}, true);
 function startRec(){
   const r = new SR(); rec = r;
   r.lang = langSel.value; r.continuous = true; r.interimResults = true;
