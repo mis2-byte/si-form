@@ -86,6 +86,31 @@ input.bad{border-color:var(--err);outline:2px solid var(--err)}
 textarea.listening,input.listening{outline:2px solid var(--err);border-color:var(--err)}
 textarea[readonly],input[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
 .locked{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ok)}
+/* ---- polish ---- */
+.card{border-radius:18px;padding:22px}
+.card h2{font-size:17px;margin-bottom:16px}
+input,textarea{border-radius:10px;background:#FBFCFE;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 4px rgba(43,163,216,.18);background:#fff}
+textarea{min-height:120px}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 2px 12px}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2BA3D8,#3DDC97);transition:width .5s}
+.steps{gap:10px;padding:4px 2px 18px}
+.step{width:44px;height:44px;border-color:rgba(255,255,255,.55)}
+#qwrap .card{position:relative;overflow:hidden;padding-top:28px}
+#qwrap .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad)}
+#qwrap .card.done::before{background:linear-gradient(90deg,#1e7d4f,#3DDC97)}
+.qof{color:var(--brand2)}
+.q{gap:12px;margin-bottom:14px}
+.qn{width:40px;height:40px;font-size:17px;box-shadow:0 6px 14px rgba(31,78,154,.35)}
+.qt{font-size:20px;line-height:1.35;padding-top:5px}
+.field label{color:var(--brand)}
+.field + .field{margin-top:16px;padding:14px;border-radius:14px;background:#F3F8FD;border:1px dashed #C8DDF0}
+.field + .field input{background:#fff}
+.field + .field .mic{top:37px;right:20px}
+.mic{background:linear-gradient(135deg,#EEF8FD,#D9EEFA);border-color:#BFE0F3;transition:transform .15s}
+.mic:hover{transform:scale(1.07)}
+.bar{background:rgba(255,255,255,.97);backdrop-filter:blur(8px)}
+@media(max-width:600px){.qt{font-size:18px}.card{padding:18px}}
 </style>
 </head>
 <body>
@@ -268,6 +293,7 @@ function render(){
        c.info.map(f => `<div><label for="i_${f.key}">${esc(lbl(f))}${f.req?' <b class="req">*</b>':''}</label>
          <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
      }</div></div>
+     <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
      <div class="steps" id="steps">${
        c.questions.map((q,i) => `<button type="button" class="step" data-step="${i}" aria-label="Question ${i+1}"></button>`).join('')
      }</div>
@@ -310,6 +336,7 @@ function count(){
     }
   });
   $('count').textContent = n + ' / ' + s.answers.length + ' answered';
+  const pf = $('progFill'); if(pf) pf.style.width = (n / s.answers.length * 100) + '%';
   $('prevBtn').disabled = qi === 0;
   $('nextBtn').disabled = qi === s.answers.length - 1;
   $('saveBtn').hidden = !s.answers[s.answers.length - 1].locked;
