@@ -355,9 +355,6 @@ function renderQ(){
        <textarea id="a${i}" data-a="${i}"${s.answers[i].locked ? ' readonly' : ''}>${esc(s.answers[i].a)}</textarea>
        ${s.answers[i].locked ? '<div class="locked">&#10003; Saved. This answer can no longer be changed.</div>'
          : `<button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button>`}</div>
-     <div class="field"><label for="t${i}">Action we'll take / owner</label>
-       <input id="t${i}" data-act="${i}"${s.answers[i].locked ? ' readonly' : ''} value="${esc(s.answers[i].act)}">
-       ${s.answers[i].locked ? '' : `<button class="mic" type="button" data-mic="t${i}" title="Tap and speak">${MIC}</button>`}</div>
    </div>`;
   count();
 }
@@ -451,12 +448,14 @@ function stopMic(){
   micBtn = null; micEl = null;
   if(r){ try{ r.stop(); }catch(e){} }
 }
-// typing (or pasting / deleting) by hand while the mic is on turns the mic off
-document.addEventListener('beforeinput', e => {
-  if(rec && e.target.matches && e.target.matches('textarea, input')){
-    stopMic(); status('Mic band ho gaya. Ab type karke edit kar sakte ho.', '');
-  }
-}, true);
+// touching the box or typing / pasting / deleting by hand while the mic is on turns the mic off, so the text can be edited
+function micOffForEdit(e){
+  if(!rec || !e.target || !e.target.matches || !e.target.matches('textarea, input')) return;
+  if(e.type === 'pointerdown' || e.type === 'mousedown' || e.type === 'touchstart'){ if(e.target !== micEl) return; }
+  else if(e.type === 'keydown' && ['Shift','Control','Alt','Meta','CapsLock','Tab'].includes(e.key)) return;
+  stopMic(); status('Mic band ho gaya. Ab type karke edit kar sakte ho.', '');
+}
+['beforeinput','keydown','compositionstart','paste','cut','pointerdown','mousedown','touchstart'].forEach(t => document.addEventListener(t, micOffForEdit, true));
 function startRec(){
   const r = new SR(); rec = r;
   r.lang = langSel.value; r.continuous = true; r.interimResults = true;
