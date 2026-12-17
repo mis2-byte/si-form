@@ -286,7 +286,7 @@ Object.keys(FORMS).forEach(k => state[k] = load(k));
 function render(){
   stopMic();
   const c = FORMS[cur], s = state[cur];
-  $('title').textContent = 'Hello Sir';
+  $('title').textContent = 'Greetings';
   document.title = c.title;
   $('app').innerHTML =
     `<div class="card"><h2>Your details</h2><div class="grid">${
