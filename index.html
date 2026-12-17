@@ -87,6 +87,9 @@ textarea.listening,input.listening{outline:2px solid var(--err);border-color:var
 textarea[readonly],input[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
 .locked{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ok)}
 /* ---- polish ---- */
+.agree{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+.agree input{width:20px;height:20px;padding:0;margin:0;flex:none;accent-color:var(--brand);cursor:pointer}
+.agree.bad{border-color:var(--err);background:#FDECEA}
 .card{border-radius:18px;padding:22px}
 .card h2{font-size:17px;margin-bottom:16px}
 input,textarea{border-radius:10px;background:#FBFCFE;transition:border-color .2s,box-shadow .2s}
@@ -286,13 +289,16 @@ Object.keys(FORMS).forEach(k => state[k] = load(k));
 function render(){
   stopMic();
   const c = FORMS[cur], s = state[cur];
-  $('title').textContent = 'Greetings';
+  $('title').textContent = 'Greetings !!';
   document.title = c.title;
   $('app').innerHTML =
     `<div class="card"><h2>Your details</h2><div class="grid">${
        c.info.map(f => `<div><label for="i_${f.key}">${esc(lbl(f))}${f.req?' <b class="req">*</b>':''}</label>
          <input id="i_${f.key}" data-info="${f.key}" type="${f.type||'text'}"${f.type==='tel'?' inputmode="tel" maxlength="16" placeholder="10 digit mobile"':''} value="${esc(s.info[f.key]||'')}"></div>`).join('')
-     }</div></div>
+     }<div><label for="i_email">Email ID <b class="req">*</b></label>
+         <input id="i_email" data-info="email" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com" value="${esc(s.info.email||'')}"></div>
+     </div>
+     <label class="agree"><input type="checkbox" id="i_agree" data-info="agree"${s.info.agree ? ' checked' : ''}><span>I agree to share my email ID with Escala Tech <b class="req">*</b></span></label></div>
      <div class="prog" aria-hidden="true"><i id="progFill"></i></div>
      <div class="steps" id="steps">${
        c.questions.map((q,i) => `<button type="button" class="step" data-step="${i}" aria-label="Question ${i+1}"></button>`).join('')
@@ -343,7 +349,7 @@ function count(){
 }
 function syncField(t){
   const s = state[cur];
-  if(t.dataset.info){ s.info[t.dataset.info] = t.value; t.classList.remove('bad'); }
+  if(t.dataset.info){ s.info[t.dataset.info] = t.type === 'checkbox' ? t.checked : t.value; t.classList.remove('bad'); if(t.type === 'checkbox') t.closest('.agree').classList.remove('bad'); }
   if(t.dataset.a && !s.answers[+t.dataset.a].locked) s.answers[+t.dataset.a].a = t.value;
   if(t.dataset.act && !s.answers[+t.dataset.act].locked) s.answers[+t.dataset.act].act = t.value;
   keep(); count();
@@ -461,6 +467,16 @@ function checkInfo(){
     if(mobBad) $('i_mobile').classList.add('bad');
     const first = document.querySelector('input.bad'); if(first){ first.scrollIntoView({block:'center'}); first.focus(); }
     status(miss.length ? 'Please fill: ' + miss.map(lbl).join(', ') + '.' : 'Please enter a valid 10 digit mobile number.', 'err');
+    return false;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s.info.email||'').trim())){
+    const el = $('i_email'); el.classList.add('bad'); el.scrollIntoView({block:'center'}); el.focus();
+    status('Please enter a valid email ID.', 'err');
+    return false;
+  }
+  if(s.info.agree !== true){
+    const box = $('i_agree').closest('.agree'); box.classList.add('bad'); box.scrollIntoView({block:'center'});
+    status('Please tick the box to share your email ID.', 'err');
     return false;
   }
   return true;
