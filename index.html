@@ -339,7 +339,7 @@ function count(){
   const pf = $('progFill'); if(pf) pf.style.width = (n / s.answers.length * 100) + '%';
   $('prevBtn').disabled = qi === 0;
   $('nextBtn').disabled = qi === s.answers.length - 1;
-  $('saveBtn').hidden = !s.answers[s.answers.length - 1].locked;
+  $('saveBtn').hidden = !(qi === s.answers.length - 1 || s.answers[s.answers.length - 1].locked);   // on the last question, with or without Save
 }
 function syncField(t){
   const s = state[cur];
