@@ -84,7 +84,7 @@ input.bad{border-color:var(--err);outline:2px solid var(--err)}
 .login .link{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:600 14px Manrope,sans-serif;margin-top:10px}
 .mic.live{background:var(--err);color:#fff;border-color:var(--err);animation:p 1.2s infinite}
 textarea.listening,input.listening{outline:2px solid var(--err);border-color:var(--err)}
-textarea[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
+textarea[readonly],input[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
 .locked{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ok)}
 </style>
 </head>
@@ -285,6 +285,9 @@ function renderQ(){
        <textarea id="a${i}" data-a="${i}"${s.answers[i].locked ? ' readonly' : ''}>${esc(s.answers[i].a)}</textarea>
        ${s.answers[i].locked ? '<div class="locked">&#10003; Saved. This answer can no longer be changed.</div>'
          : `<button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button>`}</div>
+     <div class="field"><label for="t${i}">Action we'll take / owner</label>
+       <input id="t${i}" data-act="${i}"${s.answers[i].locked ? ' readonly' : ''} value="${esc(s.answers[i].act)}">
+       ${s.answers[i].locked ? '' : `<button class="mic" type="button" data-mic="t${i}" title="Tap and speak">${MIC}</button>`}</div>
    </div>`;
   count();
 }
@@ -315,7 +318,7 @@ function syncField(t){
   const s = state[cur];
   if(t.dataset.info){ s.info[t.dataset.info] = t.value; t.classList.remove('bad'); }
   if(t.dataset.a && !s.answers[+t.dataset.a].locked) s.answers[+t.dataset.a].a = t.value;
-  if(t.dataset.act) s.answers[+t.dataset.act].act = t.value;
+  if(t.dataset.act && !s.answers[+t.dataset.act].locked) s.answers[+t.dataset.act].act = t.value;
   keep(); count();
 }
 $('app').addEventListener('input', e => syncField(e.target));
