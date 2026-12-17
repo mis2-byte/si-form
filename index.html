@@ -84,6 +84,8 @@ input.bad{border-color:var(--err);outline:2px solid var(--err)}
 .login .link{background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:600 14px Manrope,sans-serif;margin-top:10px}
 .mic.live{background:var(--err);color:#fff;border-color:var(--err);animation:p 1.2s infinite}
 textarea.listening,input.listening{outline:2px solid var(--err);border-color:var(--err)}
+textarea[readonly]{background:#F2F5FA;color:#3A4757;cursor:default}
+.locked{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -105,7 +107,7 @@ textarea.listening,input.listening{outline:2px solid var(--err);border-color:var
     <option value="en-IN">English</option>
     <option value="hi-IN">हिन्दी (Hindi)</option>
   </select>
-  <button class="btn save" id="saveBtn" type="button">Final Submit</button>
+  <button class="btn save" id="saveBtn" type="button" hidden>Final Submit</button>
   <div class="status" id="status"></div>
 </div></div>
 
@@ -259,7 +261,7 @@ Object.keys(FORMS).forEach(k => state[k] = load(k));
 function render(){
   stopMic();
   const c = FORMS[cur], s = state[cur];
-  $('title').textContent = cur === 'ops' ? 'Operations' : 'Founder';
+  $('title').textContent = 'Hello Sir';
   document.title = c.title;
   $('app').innerHTML =
     `<div class="card"><h2>Your details</h2><div class="grid">${
@@ -280,8 +282,9 @@ function renderQ(){
      <div class="qof">Question ${i+1} of ${c.questions.length}</div>
      <div class="q"><span class="qn">${i+1}</span><span class="qt">${esc(qText(cur, i))}</span></div>
      <div class="field"><label for="a${i}">Your answer</label>
-       <textarea id="a${i}" data-a="${i}">${esc(s.answers[i].a)}</textarea>
-       <button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button></div>
+       <textarea id="a${i}" data-a="${i}"${s.answers[i].locked ? ' readonly' : ''}>${esc(s.answers[i].a)}</textarea>
+       ${s.answers[i].locked ? '<div class="locked">&#10003; Saved. This answer can no longer be changed.</div>'
+         : `<button class="mic" type="button" data-mic="a${i}" title="Tap and speak">${MIC}</button>`}</div>
    </div>`;
   count();
 }
@@ -306,11 +309,12 @@ function count(){
   $('count').textContent = n + ' / ' + s.answers.length + ' answered';
   $('prevBtn').disabled = qi === 0;
   $('nextBtn').disabled = qi === s.answers.length - 1;
+  $('saveBtn').hidden = !s.answers[s.answers.length - 1].locked;
 }
 function syncField(t){
   const s = state[cur];
   if(t.dataset.info){ s.info[t.dataset.info] = t.value; t.classList.remove('bad'); }
-  if(t.dataset.a) s.answers[+t.dataset.a].a = t.value;
+  if(t.dataset.a && !s.answers[+t.dataset.a].locked) s.answers[+t.dataset.a].a = t.value;
   if(t.dataset.act) s.answers[+t.dataset.act].act = t.value;
   keep(); count();
 }
@@ -435,7 +439,12 @@ async function send(final){
   stopMic();
   if(!checkInfo()) return;
   const s = state[cur];
-  if(!final && !s.answers[qi].a.trim()){
+  if(!final && s.answers[qi].locked){
+    status('Question ' + (qi + 1) + ' is already saved.', 'ok');
+    if(qi < FORMS[cur].questions.length - 1) goTo(qi + 1);
+    return;
+  }
+  if(!final && !s.answers[qi].a.trim() && qi < FORMS[cur].questions.length - 1){
     status('Question ' + (qi + 1) + ' ka answer likho, phir Save karo.', 'err');
     const box = $('a' + qi); if(box) box.focus();
     return;
@@ -452,9 +461,11 @@ async function send(final){
       status('Final submit done (' + res.answered + ' of ' + res.total + ' questions answered). Form is ready for the next entry.', 'ok');
     } else {
       state[formKey].id = res.id;
+      state[formKey].answers.forEach((x, i) => { if(x.a.trim() || i === qNow) x.locked = true; });   // saved answers can't be edited any more
       store.set('siwl_'+formKey, JSON.stringify(state[formKey]));
-      status('Question ' + (qNow + 1) + ' saved (' + res.answered + ' of ' + res.total + ' in the sheet). Aage badho, last mein Final Submit dabana.', 'ok');
-      if(formKey === cur && qi === qNow && qi < FORMS[cur].questions.length - 1) goTo(qi + 1);
+      const last = qNow === FORMS[formKey].questions.length - 1;
+      status(last ? 'All done. Press Final Submit to send your answers.' : 'Question ' + (qNow + 1) + ' saved. Please go to the next question.', 'ok');
+      if(formKey === cur && qi === qNow){ if(last) renderQ(); else goTo(qi + 1); }
     }
   }catch(err){
     status('Not sent: ' + (err && err.message ? err.message : err) + '. Your answers are still here, try again.', 'err');
