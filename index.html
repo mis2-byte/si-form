@@ -272,7 +272,7 @@ function showLogin(step, em){
 async function api(action, data){
   const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, token }, data)) });
   const j = await r.json();
-  if(!j.ok){ if(j.error === 'LOGIN'){ logout(); throw new Error('Please login again'); } throw new Error(j.error); }
+  if(!j.ok) throw new Error(j.error);
   return j;
 }
 
@@ -508,14 +508,10 @@ saveBtn.addEventListener('click', () => send(true));
 
 /* ===== Start ===== */
 function start(){
-  $('who').hidden = false;
-  $('who').innerHTML = 'Logged in: ' + esc(email) + ' <a id="logout">Logout</a>';
-  $('logout').addEventListener('click', logout);
   $('bar').hidden = false;
   render();
 }
-if(!token){ showLogin(); }
-else { start(); api('visit', { form: ONLY }).catch(() => {}); }
+start();   // opens straight away, no login
 }
 </script>
 </body>
